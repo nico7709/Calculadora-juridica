@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Judicial BA</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary: #1e3a8a; /* Azul institucional profesional */
+            --primary-hover: #1d4ed8;
+            --accent: #d97706;  /* Ámbar para acentos */
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 16px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Acordeón de Configuración */
+        details {
+            font-size: 0.9rem;
+        }
+        
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--accent);
+            list-style: none;
+            padding: 4px 0;
+        }
+        
+        summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .prefix, .suffix {
+            position: absolute;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            font-weight: 600;
+            pointer-events: none;
+            transition: color 0.3s ease;
+        }
+
+        .prefix { left: 14px; }
+        .suffix { right: 14px; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background-color: #f8fafc;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.25s ease;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"]::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
+            letter-spacing: normal;
+        }
+
+        input[type="text"]:hover {
+            border-color: #cbd5e1;
+            background-color: #f1f5f9;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.12);
+            background-color: #ffffff;
+        }
+
+        .input-wrapper:focus-within .prefix,
+        .input-wrapper:focus-within .suffix {
+            color: var(--primary);
+        }
+
+        .has-prefix { padding-left: 36px !important; }
+        .has-suffix { padding-right: 42px !important; }
+
+        /* Botón de cálculo */
+        .btn-calc {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 4px;
+        }
+
+        .btn-calc:active {
+            transform: scale(0.98);
+        }
+
+        /* Tarjetas de Resultados */
+        .results-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 14px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            font-size: 0.9rem;
+        }
+
+        .result-row:not(:last-child) {
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .result-row.total {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--primary);
+            border-top: 2px solid var(--border);
+            margin-top: 4px;
+            padding-top: 8px;
+            border-bottom: none;
+        }
+
+        .badge {
+            background-color: rgba(30, 58, 138, 0.1);
+            color: var(--primary);
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+            font-weight: normal;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 8px;
+            font-size: 0.85rem;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>⚖️ App Judicial Exprés</h1>
+        <p>Herramienta portátil para cálculos arancelarios</p>
+    </header>
+
+    <!-- MÓDULO DE CONFIGURACIÓN PERSISTENTE (LOCALSTORAGE) -->
+    <div class="card">
+        <details id="config-panel">
+            <summary>⚙️ Configuración Arancelaria (Ver / Editar)</summary>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 6px;">
+                Estos parámetros se guardan automáticamente en la memoria de tu teléfono.
+            </p>
+            <div class="config-grid">
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="val-jus">Valor del JUS Arancelario ($)</label>
+                    <div class="input-wrapper">
+                        <span class="prefix">$</span>
+                        <input type="text" inputmode="decimal" id="val-jus" class="has-prefix" placeholder="Ej: 49750">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="val-tasa">Alícuota Tasa</label>
+                    <div class="input-wrapper">
+                        <input type="text" inputmode="decimal" id="val-tasa" class="has-suffix" placeholder="2.2">
+                        <span class="suffix">%</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="val-sobretasa">Sobretasa</label>
+                    <div class="input-wrapper">
+                        <input type="text" inputmode="decimal" id="val-sobretasa" class="has-suffix" placeholder="10">
+                        <span class="suffix">%</span>
+                    </div>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <!-- MÓDULO 1: TASA Y SOBRETASA DE JUSTICIA -->
+    <div class="card">
+        <div class="card-title">🏛️ Tasa y Sobretasa de Justicia</div>
+        <div class="form-group">
+            <label for="monto-juicio">Monto reclamado / Base imponible</label>
+            <div class="input-wrapper">
+                <span class="prefix">$</span>
+                <input type="text" inputmode="decimal" id="monto-juicio" class="has-prefix" placeholder="0.00">
+            </div>
+        </div>
+        <button class="btn-calc" onclick="calcularTasas()">Calcular Tributos</button>
+
+        <div id="resultado-tasa" class="results-box hidden">
+            <div class="result-row">
+                <span>Tasa de Justicia <span id="lbl-porcentaje-tasa" class="badge">2.2%</span></span>
+                <strong id="res-tasa">$0.00</strong>
+            </div>
+            <div class="result-row">
+                <span>Sobretasa (Caja) <span id="lbl-porcentaje-st" class="badge">10% s/ Tasa</span></span>
+                <strong id="res-sobretasa">$0.00</strong>
+            </div>
+            <div class="result-row total">
+                <span>Total a Tributar</span>
+                <strong id="res-total-tributo">$0.00</strong>
+            </div>
+            <div class="result-row" style="margin-top: 6px; font-size: 0.8rem; color: var(--text-muted); justify-content: flex-end;">
+                <span id="res-equiv-jus">Equivale a 0.00 Jus</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÓDULO 2: CONVERSOR DE JUS Y ESTIMADOR -->
+    <div class="card">
+        <div class="card-title">🔄 Conversor y Honorarios (JUS)</div>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('jus-to-pesos')" id="btn-tab-1">Jus ➔ Pesos</button>
+            <button class="tab-btn" onclick="switchTab('pesos-to-jus')" id="btn-tab-2">Pesos ➔ Jus</button>
+        </div>
+
+        <!-- Pestaña 1: Jus a Pesos -->
+        <div id="tab-jus-to-pesos">
+            <div class="form-group">
+                <label for="input-jus">Cantidad de Jus</label>
+                <input type="text" inputmode="decimal" id="input-jus" placeholder="Ej: 10">
+            </div>
+            <div id="res-box-jus" class="results-box hidden">
+                <div class="result-row total">
+                    <span>Monto equivalente:</span>
+                    <strong id="out-pesos">$0.00</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pestaña 2: Pesos a Jus -->
+        <div id="tab-pesos-to-jus" class="hidden">
+            <div class="form-group">
+                <label for="input-pesos">Monto en Pesos</label>
+                <div class="input-wrapper">
+                    <span class="prefix">$</span>
+                    <input type="text" inputmode="decimal" id="input-pesos" class="has-prefix" placeholder="0.00">
+                </div>
+            </div>
+            <div id="res-box-pesos" class="results-box hidden">
+                <div class="result-row total">
+                    <span>Equivale a:</span>
+                    <strong id="out-jus">0.00 JUS</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- VALORES POR DEFECTO (Provincia de Buenos Aires) ---
+        const CONFIG_DEFAULT = {
+            jus: 49750,      // Valor referencial actualizado
+            tasa: 2.2,       // 2.2% del monto
+            sobretasa: 10    // 10% de la tasa de justicia
+        };
+
+        // Función inteligente para interpretar formato argentino (puntos para miles, comas para decimales)
+        function parseInputValue(str) {
+            if (!str) return 0;
+            str = str.toString().trim();
+            // Si tiene coma, asumimos formato argentino (ej: 49.750,50 o 49750,50)
+            if (str.includes(',')) {
+                str = str.replace(/\./g, '').replace(',', '.');
+            } else {
+                // Si no tiene coma pero tiene puntos
+                if (str.split('.').length > 2) {
+                    str = str.replace(/\./g, ''); // Más de un punto (ej: 1.000.000)
+                } else if (str.includes('.')) {
+                    // Si tiene un solo punto y exactamente 3 dígitos después, es separador de miles (ej: 49.750)
+                    const parts = str.split('.');
+                    if (parts[1].length === 3) {
+                        str = str.replace('.', '');
+                    }
+                }
+            }
+            return parseFloat(str) || 0;
+        }
+
+        // 1. INICIALIZACIÓN Y LOCALSTORAGE
+        document.addEventListener("DOMContentLoaded", () => {
+            cargarConfiguracion();
+            
+            // Escuchar cambios en los inputs de configuración para guardar en vivo
+            document.getElementById("val-jus").addEventListener("input", guardarConfiguracion);
+            document.getElementById("val-tasa").addEventListener("input", guardarConfiguracion);
+            document.getElementById("val-sobretasa").addEventListener("input", guardarConfiguracion);
+
+            // Escuchar inputs del conversor de Jus para cálculo instantáneo
+            document.getElementById("input-jus").addEventListener("input", convertirJusAPesos);
+            document.getElementById("input-pesos").addEventListener("input", convertirPesosAJus);
+        });
+
+        function cargarConfiguracion() {
+            const jus = localStorage.getItem("app_jus") || CONFIG_DEFAULT.jus;
+            const tasa = localStorage.getItem("app_tasa") || CONFIG_DEFAULT.tasa;
+            const sobretasa = localStorage.getItem("app_sobretasa") || CONFIG_DEFAULT.sobretasa;
+
+            document.getElementById("val-jus").value = jus;
+            document.getElementById("val-tasa").value = tasa;
+            document.getElementById("val-sobretasa").value = sobretasa;
+            
+            actualizarEtiquetasPorcentaje();
+        }
+
+        function guardarConfiguracion() {
+            const jus = parseInputValue(document.getElementById("val-jus").value);
+            const tasa = parseInputValue(document.getElementById("val-tasa").value);
+            const sobretasa = parseInputValue(document.getElementById("val-sobretasa").value);
+
+            localStorage.setItem("app_jus", jus);
+            localStorage.setItem("app_tasa", tasa);
+            localStorage.setItem("app_sobretasa", sobretasa);
+
+            actualizarEtiquetasPorcentaje();
+            
+            // Si ya hay resultados visibles, los recalculamos al cambiar la configuración
+            if (!document.getElementById("resultado-tasa").classList.contains("hidden")) {
+                calcularTasas();
+            }
+            convertirJusAPesos();
+            convertirPesosAJus();
+        }
+
+        function actualizarEtiquetasPorcentaje() {
+            const tasaInput = document.getElementById("val-tasa").value;
+            const sobretasaInput = document.getElementById("val-sobretasa").value;
+            
+            const tasa = tasaInput ? tasaInput : CONFIG_DEFAULT.tasa;
+            const sobretasa = sobretasaInput ? sobretasaInput : CONFIG_DEFAULT.sobretasa;
+            
+            document.getElementById("lbl-porcentaje-tasa").textContent = `${tasa}%`;
+            document.getElementById("lbl-porcentaje-st").textContent = `${sobretasa}% s/ Tasa`;
+        }
+
+        function getValorJus() {
+            const val = parseInputValue(document.getElementById("val-jus").value);
+            return val > 0 ? val : CONFIG_DEFAULT.jus;
+        }
+
+        // 2. FORMATEADORES DE MONEDA
+        const formatMoney = (amount) => {
+            return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(amount);
+        };
+
+        const formatJus = (amount) => {
+            return new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount) + " JUS";
+        };
+
+        // 3. LÓGICA DE TASA Y SOBRETASA
+        function calcularTasas() {
+            const monto = parseInputValue(document.getElementById("monto-juicio").value);
+            
+            if (isNaN(monto) || monto <= 0) {
+                // Modificado para evitar uso estricto de alert en este entorno, aunque sea un mensaje simple.
+                // Reemplazando temporalmente por un console.warn y un efecto visual.
+                const inputWrapper = document.getElementById("monto-juicio").parentElement;
+                inputWrapper.style.boxShadow = "0 0 0 2px red";
+                setTimeout(() => inputWrapper.style.boxShadow = "none", 2000);
+                return;
+            }
+
+            const tasaValor = parseInputValue(document.getElementById("val-tasa").value);
+            const sobretasaValor = parseInputValue(document.getElementById("val-sobretasa").value);
+
+            const alicuotaTasa = (tasaValor > 0 ? tasaValor : CONFIG_DEFAULT.tasa) / 100;
+            const alicuotaST = (sobretasaValor > 0 ? sobretasaValor : CONFIG_DEFAULT.sobretasa) / 100;
+            const valorJus = getValorJus();
+
+            // Cálculos
+            const tasa = monto * alicuotaTasa;
+            const sobretasa = tasa * alicuotaST;
+            const total = tasa + sobretasa;
+            const equivJus = total / valorJus;
+
+            // Renderizar
+            document.getElementById("res-tasa").textContent = formatMoney(tasa);
+            document.getElementById("res-sobretasa").textContent = formatMoney(sobretasa);
+            document.getElementById("res-total-tributo").textContent = formatMoney(total);
+            document.getElementById("res-equiv-jus").textContent = `Equivale a ${formatJus(equivJus)}`;
+
+            document.getElementById("resultado-tasa").classList.remove("hidden");
+        }
+
+        // 4. LÓGICA DE CONVERSOR DE JUS
+        function switchTab(tab) {
+            const tab1 = document.getElementById("tab-jus-to-pesos");
+            const tab2 = document.getElementById("tab-pesos-to-jus");
+            const btn1 = document.getElementById("btn-tab-1");
+            const btn2 = document.getElementById("btn-tab-2");
+
+            if (tab === 'jus-to-pesos') {
+                tab1.classList.remove("hidden");
+                tab2.classList.add("hidden");
+                btn1.classList.add("active");
+                btn2.classList.remove("active");
+            } else {
+                tab1.classList.add("hidden");
+                tab2.classList.remove("hidden");
+                btn1.classList.remove("active");
+                btn2.classList.add("active");
+            }
+        }
+
+        function convertirJusAPesos() {
+            const jusInput = parseInputValue(document.getElementById("input-jus").value);
+            const resBox = document.getElementById("res-box-jus");
+
+            if (isNaN(jusInput) || jusInput <= 0) {
+                resBox.classList.add("hidden");
+                return;
+            }
+
+            const totalPesos = jusInput * getValorJus();
+            document.getElementById("out-pesos").textContent = formatMoney(totalPesos);
+            resBox.classList.remove("hidden");
+        }
+
+        function convertirPesosAJus() {
+            const pesosInput = parseInputValue(document.getElementById("input-pesos").value);
+            const resBox = document.getElementById("res-box-pesos");
+
+            if (isNaN(pesosInput) || pesosInput <= 0) {
+                resBox.classList.add("hidden");
+                return;
+            }
+
+            const totalJus = pesosInput / getValorJus();
+            document.getElementById("out-jus").textContent = formatJus(totalJus);
+            resBox.classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
